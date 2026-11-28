@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SetBuilder.Core/SetBuilder.Core.csproj" />
+    <Project Path="src/SetBuilder.UI/SetBuilder.UI.csproj" />
+  </Folder>
+</Solution>
