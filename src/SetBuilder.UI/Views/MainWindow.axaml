@@ -3,6 +3,7 @@
         xmlns:vm="using:SetBuilder.UI.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:SetBuilder.UI.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="SetBuilder.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -15,8 +16,43 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Grid Background="{DynamicResource MainBg}" RowDefinitions="auto, *">
+        <Border Padding="20 10" Grid.Row="0">
+            <Grid ColumnDefinitions="*,auto,*">
+                <Image
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    Source="{SvgImage /Assets/images/logo.svg}"
+                    Width="270"
+                ></Image>
+                <StackPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="20"
+                >
+                    <Button Content="Repertoire" Command="{Binding ShowRepertoireCommand}"></Button>
+                    <Button Content="Setlists" Command="{Binding ShowSetlistCommand}"></Button>
+                </StackPanel>
+                <Button Grid.Column="2" HorizontalAlignment="Right">Login</Button>
+            </Grid>
+        </Border>
+        <Border Padding="20" Grid.Row="1">
+            <ContentControl
+                Content="{Binding CurrentView}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+            >
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="{x:Type vm:RepertoireViewModel}">
+                        <views:RepertoireView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SetlistViewModel}">
+                        <views:SetlistView />
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
+    </Grid>
 
 </Window>

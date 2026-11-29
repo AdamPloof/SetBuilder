@@ -6,5 +6,11 @@
 
     <Application.Styles>
         <Fluent2Theme />
+        <StyleInclude Source="Styles/AppStyles.axaml"></StyleInclude>
     </Application.Styles>
+
+    <Application.Resources>
+        <SolidColorBrush x:Key="MainBg">#03182a</SolidColorBrush>
+    </Application.Resources>
+
 </Application>
