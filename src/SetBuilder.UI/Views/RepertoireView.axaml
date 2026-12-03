@@ -10,6 +10,20 @@
 >
     <StackPanel Orientation="Vertical">
         <TextBlock Text="{Binding Title}" />
+        <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
+            <StackPanel Orientation="Vertical" Grid.Column="0" Margin="0">
+                <TextBlock Margin="0 5">Title</TextBlock>
+                <TextBox PlaceholderText="Song title..." Text="{Binding NewSongTitle}" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                Command="{Binding AddSongCommand}"
+                HorizontalAlignment="Right"
+            >
+                Add
+            </Button>
+        </Grid>
         <ItemsControl ItemsSource="{Binding Songs}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
