@@ -13,7 +13,7 @@ public class SongRepository : ISongRepository {
 
     /// <inheritdoc/>
     public List<Song> ListSongs() {
-        return _context.Songs;
+        return _context.Songs.ToList();
     }
 
     /// <inheritdoc/>
@@ -29,26 +29,16 @@ public class SongRepository : ISongRepository {
     }
 
     /// <inheritdoc/>
-    public Song UpdateSong(Song song) {
-        int index = _context.Songs.FindIndex(s => s.Id == song.Id);
-        if (index == -1) {
-            throw new ArgumentException($"Song with ID {song.Id} not found in repertoire");
-        }
-
-        _context.Songs[index] = song;
+    public async Task<Song> UpdateSongAsync(Song song) {
+        _context.Songs.FirstOrDefault(s => s.Id == song.Id)?.Title = song.Title;
+        await _context.SaveChangesAsync();
 
         return song;
     }
 
     /// <inheritdoc/>
     public bool RemoveSong(Song song) {
-        int index = _context.Songs.FindIndex(s => s.Id == song.Id);
-        if (index == -1) {
-            return false;
-        }
-
-        _context.Songs.RemoveAt(index);
-
+        // TODO: implement me
         return true;
     }
 }

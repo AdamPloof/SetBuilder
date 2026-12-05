@@ -29,7 +29,7 @@ public interface ISongRepository {
     /// </summary>
     /// <param name="song"></param>
     /// <returns></returns>
-    public Song UpdateSong(Song song);
+    public Task<Song> UpdateSongAsync(Song song);
 
     /// <summary>
     /// Delete a song. Returns true if the song was deleted successfully.

@@ -1,16 +1,20 @@
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 
 using SetBuilder.Core.Models;
 
 namespace SetBuilder.Core.Data;
 
-public class SetBuilderDbContext {
-    public List<Song> Songs { get; set; } = [
-        new Song() { Id = 1, Title = "Yesterdays"},
-        new Song() { Id = 2, Title = "Where's Sly?"},
-        new Song() { Id = 3, Title = "Full House"},
-        new Song() { Id = 4, Title = "Speak No Evil"},
-        new Song() { Id = 5, Title = "Road Song"},
-        new Song() { Id = 6, Title = "Burger Barn Waltz"}
-    ];
+public class SetBuilderDbContext : DbContext {
+    public DbSet<Song> Songs { get; set; }
+
+    public string ConnectionString { get; }
+
+    public SetBuilderDbContext() {
+        ConnectionString = "Host=localhost;Port=5432;Database=setbuilder;Username=setbuilder_app;Password=test";
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
+        optionsBuilder.UseNpgsql(ConnectionString);
+    }
 }

@@ -13,7 +13,7 @@
         <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
             <StackPanel Orientation="Vertical" Grid.Column="0" Margin="0">
                 <TextBlock Margin="0 5">Title</TextBlock>
-                <TextBox PlaceholderText="Song title..." Text="{Binding NewSongTitle}" />
+                <TextBox PlaceholderText="New Song..." Text="{Binding NewSongTitle}" />
             </StackPanel>
             <Button
                 Grid.Column="1"
