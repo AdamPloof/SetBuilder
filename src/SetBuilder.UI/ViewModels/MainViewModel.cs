@@ -12,12 +12,11 @@ public partial class MainViewModel : ViewModelBase {
     [ObservableProperty]
     public partial ViewModelBase CurrentView { get; set; }
 
-    private readonly RepertoireViewModel _repertoire = new(
-        new SongRepository(new SetBuilderDbContext())
-    );
+    private readonly RepertoireViewModel _repertoire;
     private readonly SetlistViewModel _setlist = new();
 
-    public MainViewModel() {
+    public MainViewModel(RepertoireViewModel repertoire) {
+        _repertoire = repertoire;
         CurrentView = _repertoire;
     }
 

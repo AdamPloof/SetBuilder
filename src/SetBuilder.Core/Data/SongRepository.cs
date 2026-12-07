@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 
 using SetBuilder.Core.Models;
@@ -5,33 +6,44 @@ using SetBuilder.Core.Models;
 namespace SetBuilder.Core.Data;
 
 public class SongRepository : ISongRepository {
-    private SetBuilderDbContext _context;
+    private IDbContextFactory<SetBuilderDbContext> _factory;
 
-    public SongRepository(SetBuilderDbContext context) {
-        _context = context;
+    public SongRepository(IDbContextFactory<SetBuilderDbContext> factory) {
+        _factory = factory;
     }
 
     /// <inheritdoc/>
-    public List<Song> ListSongs() {
-        return _context.Songs.ToList();
+    public async Task<List<Song>> ListSongsAsync() {
+        SetBuilderDbContext context = await _factory.CreateDbContextAsync();
+
+        return await context.Songs.ToListAsync();
     }
 
     /// <inheritdoc/>
-    public Song? GetSong(int id) {
-        return _context.Songs.FirstOrDefault(s => s.Id == id);
+    public async Task<Song?> GetSongAsync(int id) {
+        SetBuilderDbContext context = await _factory.CreateDbContextAsync();
+
+        return await context.Songs.FindAsync(id);
     }
 
     /// <inheritdoc/>
-    public Song AddSong(Song song) {
-        _context.Songs.Add(song);
+    public async Task<Song> AddSongAsync(Song song) {
+        SetBuilderDbContext context = await _factory.CreateDbContextAsync();
+
+        await context.Songs.AddAsync(song);
+        await context.SaveChangesAsync();
 
         return song;
     }
 
     /// <inheritdoc/>
     public async Task<Song> UpdateSongAsync(Song song) {
-        _context.Songs.FirstOrDefault(s => s.Id == song.Id)?.Title = song.Title;
-        await _context.SaveChangesAsync();
+        SetBuilderDbContext context = await _factory.CreateDbContextAsync();
+        // TODO: pretty sure there's a better way to update.
+        Song? existing = await context.Songs.FindAsync(song.Id);
+        existing?.Title = song.Title;
+
+        await context.SaveChangesAsync();
 
         return song;
     }

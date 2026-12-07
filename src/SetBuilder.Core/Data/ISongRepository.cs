@@ -8,21 +8,21 @@ public interface ISongRepository {
     /// Get all songs in the repertoire
     /// </summary>
     /// <returns></returns>
-    public List<Song> ListSongs();
+    public Task<List<Song>> ListSongsAsync();
 
     /// <summary>
     /// Get a song by id
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
-    public Song? GetSong(int id);
+    public Task<Song?> GetSongAsync(int id);
 
     /// <summary>
     /// Add a new song to the repertoire
     /// </summary>
     /// <param name="song"></param>
     /// <returns></returns>
-    public Song AddSong(Song song);
+    public Task<Song> AddSongAsync(Song song);
 
     /// <summary>
     /// Update an existing song

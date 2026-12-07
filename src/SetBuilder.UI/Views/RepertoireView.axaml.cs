@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -10,11 +12,11 @@ public partial class RepertoireView : UserControl {
         InitializeComponent();
     }
 
-    protected override void OnLoaded(RoutedEventArgs e) {
+    protected override async void OnLoaded(RoutedEventArgs e) {
         base.OnLoaded(e);
 
         if (DataContext is RepertoireViewModel repertoire) {
-            repertoire.LoadSongs();
+            await repertoire.EnsureLoadedAsync();
         }
     }
 }
