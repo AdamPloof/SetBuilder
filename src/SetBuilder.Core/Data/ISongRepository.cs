@@ -36,5 +36,5 @@ public interface ISongRepository {
     /// </summary>
     /// <param name="song"></param>
     /// <returns></returns>
-    public bool RemoveSong(Song song);
+    public Task<bool> RemoveSongAsync(Song song);
 }

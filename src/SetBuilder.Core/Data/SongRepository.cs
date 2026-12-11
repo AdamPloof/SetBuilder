@@ -16,14 +16,18 @@ public class SongRepository : ISongRepository {
     public async Task<List<Song>> ListSongsAsync() {
         SetBuilderDbContext context = await _factory.CreateDbContextAsync();
 
-        return await context.Songs.ToListAsync();
+        return await context.Songs
+            .AsNoTracking()
+            .ToListAsync();
     }
 
     /// <inheritdoc/>
     public async Task<Song?> GetSongAsync(int id) {
         SetBuilderDbContext context = await _factory.CreateDbContextAsync();
 
-        return await context.Songs.FindAsync(id);
+        return await context.Songs
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id);
     }
 
     /// <inheritdoc/>
@@ -39,18 +43,30 @@ public class SongRepository : ISongRepository {
     /// <inheritdoc/>
     public async Task<Song> UpdateSongAsync(Song song) {
         SetBuilderDbContext context = await _factory.CreateDbContextAsync();
-        // TODO: pretty sure there's a better way to update.
-        Song? existing = await context.Songs.FindAsync(song.Id);
-        existing?.Title = song.Title;
 
+        Song? existing = await context.Songs.FindAsync(song.Id);
+        if (existing is null) {
+            throw new ArgumentException($"Could not update song. No song found for ID: {song.Id}");
+        }
+
+        existing.Title = song.Title;
         await context.SaveChangesAsync();
 
         return song;
     }
 
     /// <inheritdoc/>
-    public bool RemoveSong(Song song) {
-        // TODO: implement me
+    public async Task<bool> RemoveSongAsync(Song song) {
+        SetBuilderDbContext context = await _factory.CreateDbContextAsync();
+
+        Song? existing = await context.Songs.FindAsync(song.Id);
+        if (existing is null) {
+            throw new ArgumentException($"Could not delete song. No song found for ID: {song.Id}");
+        }
+
+        context.Songs.Remove(existing);
+        await context.SaveChangesAsync();
+
         return true;
     }
 }

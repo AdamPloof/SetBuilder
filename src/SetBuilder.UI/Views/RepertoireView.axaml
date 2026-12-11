@@ -9,11 +9,10 @@
     x:DataType="vm:RepertoireViewModel"
 >
     <StackPanel Orientation="Vertical">
-        <TextBlock Text="{Binding Title}" />
         <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
             <StackPanel Orientation="Vertical" Grid.Column="0" Margin="0">
                 <TextBlock Margin="0 5">Title</TextBlock>
-                <TextBox PlaceholderText="New Song..." Text="{Binding NewSongTitle}" />
+                <TextBox PlaceholderText="New Song..." Text="{Binding DraftTitle}" />
             </StackPanel>
             <Button
                 Grid.Column="1"
@@ -33,14 +32,16 @@
                         BorderBrush="Gray" BorderThickness="1"
                         Padding="5"
                     >
-                        <StackPanel Orientation="Horizontal">
+                        <Grid ColumnDefinitions="*, auto">
                             <TextBlock
-                                Margin="0,0,5,0"
-                                FontWeight="Bold"
-                                Text="{Binding Id}"
+                                Grid.Column="0"
+                                Text="{Binding Title}"
+                                VerticalAlignment="Center"
                             />
-                            <TextBlock Text="{Binding Title}" />
-                        </StackPanel>
+                            <Button Grid.Column="1">
+                                X
+                            </Button>
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

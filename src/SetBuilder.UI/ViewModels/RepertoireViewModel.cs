@@ -21,12 +21,27 @@ public partial class RepertoireViewModel : ViewModelBase {
     public ReadOnlyObservableCollection<Song> Songs { get; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AddSongCommand))]
-    public partial string NewSongTitle { get; set; } = string.Empty;
+    [NotifyCanExecuteChangedFor(nameof(EditSelectedSongCommand))]
+    public partial Song? SelectedSong { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveSongCommand))]
+    public partial string DraftTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(LoadSongsCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditSelectedSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CancelEditCommand))]
+    public partial bool IsEditing { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LoadSongsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditSelectedSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CancelEditCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -43,11 +58,17 @@ public partial class RepertoireViewModel : ViewModelBase {
         }
     }
 
-    private bool CanLoadSongs() => !IsBusy;
+    private bool CanManageSongs() => !IsBusy && !IsEditing;
 
-    private bool CanAddSong() => !IsBusy && !string.IsNullOrWhiteSpace(NewSongTitle);
+    private bool CanEditSong() => CanManageSongs() && SelectedSong is not null;
 
-    [RelayCommand(CanExecute = nameof(CanLoadSongs))]
+    private bool CanCommitChange() => IsEditing && !IsBusy;
+
+    private bool CanRemoveSong() => !IsBusy;
+
+    private bool CanSaveSong() => CanCommitChange() && !string.IsNullOrWhiteSpace(DraftTitle);
+
+    [RelayCommand(CanExecute = nameof(CanManageSongs))]
     private async Task LoadSongsAsync() {
         IsBusy = true;
         ErrorMessage = null;
@@ -68,9 +89,19 @@ public partial class RepertoireViewModel : ViewModelBase {
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanAddSong))]
-    private async Task AddSongAsync() {
-        string submittedTitle = NewSongTitle;
+    [RelayCommand(CanExecute = nameof(CanManageSongs))]
+    private void AddSong() => BeginEdit(null);
+
+    [RelayCommand(CanExecute = nameof(CanEditSong))]
+    private void EditSelectedSong() {
+        if (SelectedSong is { } song) {
+            BeginEdit(song);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSaveSong))]
+    private async Task SaveSongAsync() {
+        string submittedTitle = DraftTitle;
         if (string.IsNullOrWhiteSpace(submittedTitle)) {
             return;
         }
@@ -79,18 +110,73 @@ public partial class RepertoireViewModel : ViewModelBase {
         ErrorMessage = null;
 
         try {
-            Song song = await _songRepo.AddSongAsync(new Song() { Title = NewSongTitle.Trim() });
-            _songs.Add(song);
+            if (SelectedSong is not null) {
+                // Update Song
+                SelectedSong.Title = DraftTitle;
+                Song updatedSong = await _songRepo.UpdateSongAsync(SelectedSong);
+                SelectedSong = updatedSong;
+            } else {
+                // Add new song
+                Song song = await _songRepo.AddSongAsync(new Song() { Title = DraftTitle.Trim() });
+                _songs.Add(song);
 
-            if (NewSongTitle == submittedTitle) {
-                // In case the user updated the title while the submission was processing,
-                // only clear the title if it was not edited while saving.
-                NewSongTitle = string.Empty;
+                if (DraftTitle == submittedTitle) {
+                    // In case the user updated the title while the submission was processing,
+                    // only clear the title if it was not edited while saving.
+                    DraftTitle = string.Empty;
+                }
             }
         } catch (Exception e) {
-            ErrorMessage = $"Unable to add song. Error: {e.Message}";
+            ErrorMessage = $"Unable to save song. Error: {e.Message}";
         } finally {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSong))]
+    private async Task RemoveSongAsync(Song song) {
+        IsBusy = true;
+        ErrorMessage = null;
+
+        try {
+            if (!await _songRepo.RemoveSongAsync(song)) {
+                ErrorMessage = "Unable to remove song";
+                return;
+            }
+
+            for (int i = 0; i < _songs.Count; i++) {
+                if (_songs[i].Id == song.Id) {
+                    _songs.RemoveAt(i);
+                }
+            }
+
+            if (SelectedSong?.Id == song.Id) {
+                SelectedSong = null;
+            }
+        } catch (Exception e) {
+            ErrorMessage = $"Could not remove song. Error: {e.Message}";
+        } finally {
+            IsBusy = false;
+        }
+    }
+
+
+    [RelayCommand(CanExecute = nameof(CanCommitChange))]
+    private void CancelEdit() {
+        EndEdit();
+        ErrorMessage = null;
+    }
+
+    private void BeginEdit(Song? song) {
+        SelectedSong = song;
+        DraftTitle = song?.Title ?? string.Empty;
+        ErrorMessage = null;
+        IsEditing = true;
+    }
+
+    private void EndEdit() {
+        SelectedSong = null;
+        DraftTitle = string.Empty;
+        IsEditing = false;
     }
 }
