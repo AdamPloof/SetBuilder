@@ -22,8 +22,12 @@ public partial class RepertoireViewModel : ViewModelBase {
     public ReadOnlyObservableCollection<Song> Songs { get; }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(EditSongCommand))]
     [NotifyCanExecuteChangedFor(nameof(UpdateSongCommand))]
+    [NotifyPropertyChangedFor(nameof(ActiveSongId))]
     public partial Song? ActiveSong { get; set; }
+
+    public int? ActiveSongId => ActiveSong?.Id;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(UpdateSongCommand))]
@@ -79,7 +83,6 @@ public partial class RepertoireViewModel : ViewModelBase {
     private async Task LoadSongsAsync() {
         IsBusy = true;
         ErrorMessage = null;
-
         try {
             List<Song> songs = await _songRepo.ListSongsAsync();
 
@@ -121,13 +124,12 @@ public partial class RepertoireViewModel : ViewModelBase {
     }
 
     [RelayCommand(CanExecute = nameof(CanEditSong))]
-    private void EditSong(int songId) {
-        Song? song = _songs.FirstOrDefault(s => s.Id == songId);
-        if (song is null) {
+    private void EditSong() {
+        if (ActiveSong is null) {
             return;
         }
 
-        BeginEdit(song);
+        BeginEdit(ActiveSong);
     }
 
     [RelayCommand(CanExecute = nameof(CanUpdateSong))]
@@ -145,13 +147,18 @@ public partial class RepertoireViewModel : ViewModelBase {
         IsBusy = true;
         ErrorMessage = null;
         try {
-            ActiveSong.Title =UpdatedSongTitle;
+            ActiveSong.Title = UpdatedSongTitle;
             Song updatedSong = await _songRepo.UpdateSongAsync(ActiveSong);
-            ActiveSong = updatedSong;
+            int idx = _songs.IndexOf(ActiveSong);
+            if (idx > -1) {
+                _songs[idx] = updatedSong;
+            }
         } catch (Exception e) {
             ErrorMessage = $"Unable to save song. Error: {e.Message}";
         } finally {
+            ActiveSong = null;
             IsBusy = false;
+            IsEditing = false;
         }
     }
 
