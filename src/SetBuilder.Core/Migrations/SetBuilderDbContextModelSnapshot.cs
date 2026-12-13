@@ -16,10 +16,56 @@ namespace SetBuilder.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("SetBuilder.Core.Models.SetSong", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SetlistId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SongId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SetlistId");
+
+                    b.HasIndex("SongId");
+
+                    b.ToTable("SetSong");
+                });
+
+            modelBuilder.Entity("SetBuilder.Core.Models.Setlist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Setlist");
+                });
 
             modelBuilder.Entity("SetBuilder.Core.Models.Song", b =>
                 {
@@ -36,6 +82,30 @@ namespace SetBuilder.Core.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Song");
+                });
+
+            modelBuilder.Entity("SetBuilder.Core.Models.SetSong", b =>
+                {
+                    b.HasOne("SetBuilder.Core.Models.Setlist", "Setlist")
+                        .WithMany("Songs")
+                        .HasForeignKey("SetlistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SetBuilder.Core.Models.Song", "Song")
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Setlist");
+
+                    b.Navigation("Song");
+                });
+
+            modelBuilder.Entity("SetBuilder.Core.Models.Setlist", b =>
+                {
+                    b.Navigation("Songs");
                 });
 #pragma warning restore 612, 618
         }
