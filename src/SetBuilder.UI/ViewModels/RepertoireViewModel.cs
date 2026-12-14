@@ -43,7 +43,7 @@ public partial class RepertoireViewModel : ViewModelBase {
     [NotifyCanExecuteChangedFor(nameof(EditSongCommand))]
     [NotifyCanExecuteChangedFor(nameof(UpdateSongCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelEditCommand))]
-    public partial bool IsEditing { get; set; }
+    public partial bool IsEditing { get; private set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(LoadSongsCommand))]

@@ -20,8 +20,8 @@ public partial class RepertoireView : UserControl {
         InitializeComponent();
     }
 
-    protected override async void OnLoaded(RoutedEventArgs e) {
-        base.OnLoaded(e);
+    protected override async void OnLoaded(RoutedEventArgs args) {
+        base.OnLoaded(args);
 
         if (DataContext is RepertoireViewModel repertoire) {
             await repertoire.EnsureLoadedAsync();

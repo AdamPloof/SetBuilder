@@ -13,10 +13,11 @@ public partial class MainViewModel : ViewModelBase {
     public partial ViewModelBase CurrentView { get; set; }
 
     private readonly RepertoireViewModel _repertoire;
-    private readonly SetlistViewModel _setlist = new();
+    private readonly SetlistViewModel _setlist;
 
-    public MainViewModel(RepertoireViewModel repertoire) {
+    public MainViewModel(RepertoireViewModel repertoire, SetlistViewModel setlist) {
         _repertoire = repertoire;
+        _setlist = setlist;
         CurrentView = _repertoire;
     }
 

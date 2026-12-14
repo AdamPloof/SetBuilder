@@ -1,5 +1,122 @@
+using System;
+using System.Linq;
+using System.Collections.ObjectModel;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using SetBuilder.Core.Data;
+using SetBuilder.Core.Models;
+
 namespace SetBuilder.UI.ViewModels;
 
-public class SetlistViewModel : ViewModelBase {
+public partial class SetlistViewModel : ViewModelBase {
     public string Title => "Setlist";
+
+    public ReadOnlyObservableCollection<Setlist> Setlists { get; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddSetlistCommand))]
+    public partial string NewSetlistName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LoadSetlistsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddSetlistCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveSetlistCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    [ObservableProperty]
+    public partial string? ErrorMessage { get; private set; }
+
+    private readonly SetBuilderDbContext _db;
+    private readonly ObservableCollection<Setlist> _setlists = new();
+    private bool _isLoaded = false;
+
+    public SetlistViewModel(SetBuilderDbContext db) {
+        _db = db;
+        Setlists = new ReadOnlyObservableCollection<Setlist>(_setlists);
+    }
+
+    public async Task EnsureLoadedAsync() {
+        if (!_isLoaded && !IsBusy) {
+            await LoadSetlistsCommand.ExecuteAsync(null);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanManageSetlists))]
+    private async Task LoadSetlistsAsync() {
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            List<Setlist> setlists = await _db.Setlists.ToListAsync();
+            _setlists.Clear();
+            foreach (Setlist setlist in setlists) {
+                _setlists.Add(setlist);
+            }
+
+            _isLoaded = true;
+        } catch (Exception e) {
+            ErrorMessage = $"Could not load repertoire. Error: {e.Message}";
+        } finally {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAddSetlist))]
+    private async Task AddSetlistAsync() {
+        string submittedName = NewSetlistName;
+        if (string.IsNullOrWhiteSpace(submittedName)) {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            Setlist setlist = new Setlist() { Name = submittedName.Trim() };
+            await _db.Setlists.AddAsync(setlist);
+            await _db.SaveChangesAsync();
+            _setlists.Add(setlist);
+
+            if (setlist.Name == NewSetlistName) {
+                NewSetlistName = string.Empty;
+            }
+        } catch (Exception e) {
+            ErrorMessage = $"Unable to save new setlist. Error: {e.Message}";
+        } finally {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSetlist))]
+    private async Task RemoveSetlistAsync(int setlistId) {
+        Setlist? setlist = _setlists.FirstOrDefault(sl => sl.Id == setlistId);
+        if (setlist is null) {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            _db.Remove(setlist);
+            await _db.SaveChangesAsync();
+            for (int i = 0; i < _setlists.Count; i++) {
+                if (_setlists[i].Id == setlist.Id) {
+                    _setlists.RemoveAt(i);
+                }
+            }
+            // TODO: remember to check if the deleted setlist was the active setlist and set
+            // to null if so.
+        } catch (Exception e) {
+            ErrorMessage = $"Could not remove setlist. Error: {e.Message}";
+        } finally {
+            IsBusy = false;
+        }
+    }
+
+    private bool CanManageSetlists() => !IsBusy;
+    private bool CanAddSetlist() => !IsBusy && !string.IsNullOrEmpty(NewSetlistName);
+    private bool CanRemoveSetlist() => !IsBusy && _setlists.Count > 0;
 }

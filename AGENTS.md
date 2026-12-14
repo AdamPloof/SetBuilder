@@ -18,6 +18,8 @@ Use the .NET 10 SDK and run these commands from the solution root.
 
 Use four-space indentation, file-scoped C# namespaces, and PascalCase for public types and members. Match views and view models by feature name, such as `MainWindow.axaml` and `MainViewModel.cs`. Declare the view model type with `x:DataType` for compiled bindings. Use CommunityToolkit.Mvvm for observable properties and commands.
 
+Use Google's [C# Style Guide](https://google.github.io/styleguide/csharpguide.html) as general guide, particularly regarding organization within classes.
+
 ## Testing and Pull Requests
 
 The starter solution has no test project. Verify UI changes by running the app and exercising the affected bindings and commands. When adding automated tests for domain behavior, reference Core directly so the tests can run without opening a window.

@@ -33,6 +33,7 @@ public partial class App : Application {
         // ViewModels
         services.AddSingleton<MainViewModel>();
         services.AddTransient<RepertoireViewModel>();
+        services.AddTransient<SetlistViewModel>();
 
         // Database services
         services.AddSingleton(SetBuilderDbContextFactory.CreateOptions());
