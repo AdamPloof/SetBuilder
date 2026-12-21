@@ -90,6 +90,35 @@ public partial class SetlistViewModel : ViewModelBase {
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanManageSetlists))]
+    private async Task UpdateSetlistAsync(SetlistUpdateRequest request) {
+        if (string.IsNullOrWhiteSpace(request.Name)) {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            Setlist? setlist = await _db.Setlists.FindAsync(request.SetlistId);
+            if (setlist is null) {
+                throw new ArgumentException(
+                    $"Could not update setlist. No setlist found for ID: {request.SetlistId}"
+                );
+            }
+
+            setlist.Name = request.Name;
+            await _db.SaveChangesAsync();
+            int setlistIdx = _setlists.IndexOf(setlist);
+            if (setlistIdx > -1) {
+                _setlists[setlistIdx] = setlist;
+            }
+        } catch (Exception e) {
+            ErrorMessage = e.Message;
+        } finally {
+            IsBusy = false;
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanRemoveSetlist))]
     private async Task RemoveSetlistAsync(int setlistId) {
         Setlist? setlist = _setlists.FirstOrDefault(sl => sl.Id == setlistId);

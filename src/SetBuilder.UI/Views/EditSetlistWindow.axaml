@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:SetBuilder.UI.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="SetBuilder.UI.Views.EditSetlistWindow"
+        x:DataType="vm:EditSetlistViewModel"
+        Title="EditSetlistWindow">
+    <Grid RowDefinitions="auto,auto,auto" Margin="20" RowSpacing="10">
+        <Label Grid.Row="0">Name</Label>
+        <TextBox Grid.Row="1" Text="{Binding SetlistName, Mode=TwoWay}"></TextBox>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Command="{Binding CancelCommand}" IsCancel="True">Cancel</Button>
+            <Button Command="{Binding SubmitCommand}" IsDefault="True">Save</Button>
+        </StackPanel>
+    </Grid>
+</Window>
