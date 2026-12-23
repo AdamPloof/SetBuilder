@@ -7,12 +7,18 @@
         x:Class="SetBuilder.UI.Views.EditSetlistWindow"
         x:DataType="vm:EditSetlistViewModel"
         Title="EditSetlistWindow">
-    <Grid RowDefinitions="auto,auto,auto" Margin="20" RowSpacing="10">
-        <Label Grid.Row="0">Name</Label>
-        <TextBox Grid.Row="1" Text="{Binding SetlistName, Mode=TwoWay}"></TextBox>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-            <Button Command="{Binding CancelCommand}" IsCancel="True">Cancel</Button>
-            <Button Command="{Binding SubmitCommand}" IsDefault="True">Save</Button>
-        </StackPanel>
-    </Grid>
+    <Border Background="{DynamicResource MainBg}">
+        <Grid
+            RowDefinitions="auto,auto,auto"
+            Margin="20"
+            RowSpacing="10"
+        >
+            <Label Grid.Row="0">Name</Label>
+            <TextBox Grid.Row="1" Text="{Binding SetlistName, Mode=TwoWay}"></TextBox>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                <Button Command="{Binding CancelCommand}" IsCancel="True">Cancel</Button>
+                <Button Command="{Binding SubmitCommand}" IsDefault="True">Save</Button>
+            </StackPanel>
+        </Grid>
+    </Border>
 </Window>

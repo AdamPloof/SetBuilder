@@ -136,8 +136,6 @@ public partial class SetlistViewModel : ViewModelBase {
                     _setlists.RemoveAt(i);
                 }
             }
-            // TODO: remember to check if the deleted setlist was the active setlist and set
-            // to null if so.
         } catch (Exception e) {
             ErrorMessage = $"Could not remove setlist. Error: {e.Message}";
         } finally {
