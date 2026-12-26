@@ -21,7 +21,24 @@ namespace SetBuilder.Core.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("SetBuilder.Core.Models.SetSong", b =>
+            modelBuilder.Entity("SetBuilder.Core.Models.Setlist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Setlist");
+                });
+
+            modelBuilder.Entity("SetBuilder.Core.Models.SetlistSong", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -47,24 +64,7 @@ namespace SetBuilder.Core.Migrations
 
                     b.HasIndex("SongId");
 
-                    b.ToTable("SetSong");
-                });
-
-            modelBuilder.Entity("SetBuilder.Core.Models.Setlist", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Setlist");
+                    b.ToTable("SetlistSong");
                 });
 
             modelBuilder.Entity("SetBuilder.Core.Models.Song", b =>
@@ -84,7 +84,7 @@ namespace SetBuilder.Core.Migrations
                     b.ToTable("Song");
                 });
 
-            modelBuilder.Entity("SetBuilder.Core.Models.SetSong", b =>
+            modelBuilder.Entity("SetBuilder.Core.Models.SetlistSong", b =>
                 {
                     b.HasOne("SetBuilder.Core.Models.Setlist", "Setlist")
                         .WithMany("Songs")

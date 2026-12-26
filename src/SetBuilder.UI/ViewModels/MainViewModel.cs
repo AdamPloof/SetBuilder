@@ -12,18 +12,22 @@ public partial class MainViewModel : ViewModelBase {
     [ObservableProperty]
     public partial ViewModelBase CurrentView { get; set; }
 
+    public SetlistViewModel Setlists => _setlist;
+    public RepertoireViewModel Repertoire => _repertoire;
+    public SetlistSongViewModel SetlistSongs => _setlistSongs;
+
     private readonly RepertoireViewModel _repertoire;
     private readonly SetlistViewModel _setlist;
+    private readonly SetlistSongViewModel _setlistSongs;
 
-    public MainViewModel(RepertoireViewModel repertoire, SetlistViewModel setlist) {
+    public MainViewModel(
+        RepertoireViewModel repertoire,
+        SetlistViewModel setlist,
+        SetlistSongViewModel setlistSongs
+    ) {
         _repertoire = repertoire;
         _setlist = setlist;
+        _setlistSongs = setlistSongs;
         CurrentView = _repertoire;
     }
-
-    [RelayCommand]
-    private void ShowRepertoire() => CurrentView = _repertoire;
-
-    [RelayCommand]
-    private void ShowSetlist() => CurrentView = _setlist;
 }

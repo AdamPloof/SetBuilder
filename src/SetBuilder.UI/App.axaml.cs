@@ -34,6 +34,7 @@ public partial class App : Application {
         services.AddSingleton<MainViewModel>();
         services.AddTransient<RepertoireViewModel>();
         services.AddTransient<SetlistViewModel>();
+        services.AddTransient<SetlistSongViewModel>();
 
         // Database services
         services.AddSingleton(SetBuilderDbContextFactory.CreateOptions());

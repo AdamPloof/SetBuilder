@@ -12,5 +12,5 @@ public class Setlist {
     [Required]
     public required string Name { get; set; }
 
-    public ICollection<SetSong> Songs { get; } = new List<SetSong>();
+    public ICollection<SetlistSong> Songs { get; } = new List<SetlistSong>();
 }

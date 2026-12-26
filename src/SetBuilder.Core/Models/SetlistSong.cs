@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SetBuilder.Core.Models;
 
-[Table("SetSong")]
-public class SetSong {
+[Table("SetlistSong")]
+public class SetlistSong {
     [Key]
     public int Id { get; set; }
 

@@ -13,6 +13,7 @@ using SetBuilder.Core.Data;
 namespace SetBuilder.UI.ViewModels;
 
 public partial class RepertoireViewModel : ViewModelBase {
+    // TODO: just use the DbContext
     private readonly ISongRepository _songRepo;
     private readonly ObservableCollection<Song> _songs = new();
     private bool _isLoaded = false;

@@ -25,33 +25,16 @@
                     Source="{SvgImage /Assets/images/logo.svg}"
                     Width="270"
                 ></Image>
-                <StackPanel
-                    Grid.Column="1"
-                    HorizontalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="20"
-                >
-                    <Button Content="Repertoire" Command="{Binding ShowRepertoireCommand}"></Button>
-                    <Button Content="Setlists" Command="{Binding ShowSetlistCommand}"></Button>
-                </StackPanel>
+        
                 <Button Grid.Column="2" HorizontalAlignment="Right">Login</Button>
             </Grid>
         </Border>
         <Border Padding="20" Grid.Row="1">
-            <ContentControl
-                Content="{Binding CurrentView}"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-            >
-                <ContentControl.DataTemplates>
-                    <DataTemplate DataType="{x:Type vm:RepertoireViewModel}">
-                        <views:RepertoireView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:SetlistViewModel}">
-                        <views:SetlistView />
-                    </DataTemplate>
-                </ContentControl.DataTemplates>
-            </ContentControl>
+            <Grid ColumnDefinitions="*,*,*">
+                <views:SetlistView Grid.Column="0" DataContext="{Binding Setlists}" />
+                <views:RepertoireView Grid.Column="1" DataContext="{Binding Repertoire}" />
+                <views:SetlistSongView Grid.Column="2" DataContext="{Binding SetlistSongs}" />
+            </Grid>
         </Border>
     </Grid>
 
