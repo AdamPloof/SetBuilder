@@ -9,5 +9,8 @@
         </Grid>
     </Design.PreviewWith>
 
-    <!-- Add Styles Here -->
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
 </Styles>

@@ -10,6 +10,9 @@
     x:DataType="vm:SetlistSongViewModel"
 >
     <StackPanel Orientation="Vertical">
+        <Border Padding="15,5" HorizontalAlignment="Stretch">
+            <TextBlock Classes="h2">Set placeholder</TextBlock>
+        </Border>
         <ListBox
             ItemsSource="{Binding Songs}"
             HorizontalAlignment="Stretch"

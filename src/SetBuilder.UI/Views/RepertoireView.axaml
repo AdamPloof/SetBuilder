@@ -12,6 +12,9 @@
 >
     <StackPanel Orientation="Vertical">
         <Border Padding="15,5" HorizontalAlignment="Stretch">
+            <TextBlock Classes="h2">Repertoire</TextBlock>
+        </Border>
+        <Border Padding="15,5" HorizontalAlignment="Stretch">
             <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
                 <TextBox PlaceholderText="New Song..." Text="{Binding NewSongTitle}" />
                 <Button
@@ -26,6 +29,7 @@
         </Border>
         <ListBox
             ItemsSource="{Binding Songs}"
+            SelectedItem="{Binding SelectedSong, Mode=TwoWay}"
             HorizontalAlignment="Stretch"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
         >
@@ -38,7 +42,7 @@
                 <DataTemplate x:DataType="models:Song">
                     <Grid>
                         <Border
-                            Margin="0,10,0,0"
+                            Margin="0,5,0,5"
                             CornerRadius="5"
                             BorderBrush="Gray" BorderThickness="1"
                             Padding="10,5"

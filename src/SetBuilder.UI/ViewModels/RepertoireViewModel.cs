@@ -23,6 +23,9 @@ public partial class RepertoireViewModel : ViewModelBase {
     public ReadOnlyObservableCollection<Song> Songs { get; }
 
     [ObservableProperty]
+    public partial Song? SelectedSong { get; set; }
+
+    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(EditSongCommand))]
     [NotifyCanExecuteChangedFor(nameof(UpdateSongCommand))]
     [NotifyPropertyChangedFor(nameof(ActiveSongId))]

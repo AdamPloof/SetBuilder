@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="using:SetBuilder.UI.Views"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="SetBuilder.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -30,10 +30,17 @@
             </Grid>
         </Border>
         <Border Padding="20" Grid.Row="1">
-            <Grid ColumnDefinitions="*,*,*">
+            <Grid ColumnDefinitions="*,*,auto,*">
                 <views:SetlistView Grid.Column="0" DataContext="{Binding Setlists}" />
                 <views:RepertoireView Grid.Column="1" DataContext="{Binding Repertoire}" />
-                <views:SetlistSongView Grid.Column="2" DataContext="{Binding SetlistSongs}" />
+                <Button
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Content=">"
+                    ToolTip.Tip="Add selected song to setlist"
+                    Command="{Binding AddSongToSetlistCommand}"
+                ></Button>
+                <views:SetlistSongView Grid.Column="3" DataContext="{Binding SetlistSongs}" />
             </Grid>
         </Border>
     </Grid>

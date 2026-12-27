@@ -11,6 +11,9 @@
 >
     <StackPanel Orientation="Vertical">
         <Border Padding="15,5" HorizontalAlignment="Stretch">
+            <TextBlock Classes="h2">Setlists</TextBlock>
+        </Border>
+        <Border Padding="15,5" HorizontalAlignment="Stretch">
             <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
                 <TextBox PlaceholderText="New Setlist..." Text="{Binding NewSetlistName}" />
                 <Button
@@ -25,6 +28,7 @@
         </Border>
         <ListBox
             ItemsSource="{Binding Setlists}"
+            SelectedItem="{Binding SelectedSetlist, Mode=TwoWay}"
             HorizontalAlignment="Stretch"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
         >
@@ -36,7 +40,7 @@
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:Setlist">
                     <Border
-                        Margin="0,10,0,0"
+                        Margin="0,5,0,5"
                         CornerRadius="5"
                         BorderBrush="Gray" BorderThickness="1"
                         Padding="10,5"

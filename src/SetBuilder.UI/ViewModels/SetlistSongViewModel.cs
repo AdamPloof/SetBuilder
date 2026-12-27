@@ -33,7 +33,14 @@ public partial class SetlistSongViewModel : ViewModelBase {
         Songs = new ReadOnlyObservableCollection<SetlistSong>(_songs);
     }
 
-    public async Task SetSetlistAsync(Setlist setlist) {
+    public async Task SetSetlistAsync(Setlist? setlist) {
+        if (setlist is null) {
+            Setlist = setlist;
+            _songs.Clear();
+
+            return;
+        }
+
         bool shouldLoad = false;
         if (setlist.Id != Setlist?.Id) {
             // Only load songs if the selected setlist changed.
@@ -46,9 +53,28 @@ public partial class SetlistSongViewModel : ViewModelBase {
         }
     }
 
+    public async Task AddSongToSetlist(SetlistSong song) {
+        if (Setlist is null || !CanManageSetlistSongs()) {
+            return;
+        }
+
+        // TODO: check that the song doesn't already exist in the setlist
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            await _context.SetlistSongs.AddAsync(song);
+            await _context.SaveChangesAsync();
+            _songs.Add(song);
+        } catch (Exception e) {
+            ErrorMessage = e.Message;
+        } finally {
+            IsBusy = false;
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanLoadSetlistSongs))]
     private async Task LoadSetlistSongsAsync() {
-        // TODO: ensure only executes when selected set changes
         if (Setlist is null) {
             return;
         }

@@ -19,6 +19,9 @@ public partial class SetlistViewModel : ViewModelBase {
     public ReadOnlyObservableCollection<Setlist> Setlists { get; }
 
     [ObservableProperty]
+    public partial Setlist? SelectedSetlist { get; set; }
+
+    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddSetlistCommand))]
     public partial string NewSetlistName { get; set; } = string.Empty;
 
