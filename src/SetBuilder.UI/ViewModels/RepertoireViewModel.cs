@@ -58,7 +58,10 @@ public partial class RepertoireViewModel : ViewModelBase {
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowError))]
     public partial string? ErrorMessage { get; private set; }
+
+    public bool ShowError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
     public RepertoireViewModel(ISongRepository songRepo) {
         _songRepo = songRepo;

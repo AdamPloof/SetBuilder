@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using SetBuilder.UI.ViewModels;
 using SetBuilder.UI.Views;
@@ -30,6 +31,14 @@ public partial class App : Application {
     }
 
     private void ConfigureServices(IServiceCollection services) {        
+        services.AddLogging(builder => {
+            builder.SetMinimumLevel(LogLevel.Debug);
+            builder.AddSimpleConsole(opts => {
+                opts.SingleLine = true;
+                opts.TimestampFormat = "HH:mm:ss";
+            });
+        });
+
         // ViewModels
         services.AddSingleton<MainViewModel>();
         services.AddTransient<RepertoireViewModel>();

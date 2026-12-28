@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 using SetBuilder.Core.Data;
 using SetBuilder.Core.Models;
@@ -21,15 +22,24 @@ public partial class SetlistSongViewModel : ViewModelBase {
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowError))]
     public partial string? ErrorMessage { get; private set; }
+
+    public bool ShowError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
     public ReadOnlyObservableCollection<SetlistSong> Songs { get; }
 
     private readonly SetBuilderDbContext _context;
     private readonly ObservableCollection<SetlistSong> _songs = new();
 
-    public SetlistSongViewModel(SetBuilderDbContext context) {
+    private readonly ILogger _logger;
+
+    public SetlistSongViewModel(
+        SetBuilderDbContext context,
+        ILogger<SetlistSongViewModel> logger
+    ) {
         _context = context;
+        _logger = logger;
         Songs = new ReadOnlyObservableCollection<SetlistSong>(_songs);
     }
 
@@ -53,21 +63,41 @@ public partial class SetlistSongViewModel : ViewModelBase {
         }
     }
 
-    public async Task AddSongToSetlist(SetlistSong song) {
-        if (Setlist is null || !CanManageSetlistSongs()) {
+    public async Task AddSongToSetlist(Song song, Setlist setlist) {
+        _logger.LogDebug($"Adding song: {song.Id}, setlist: {setlist.Id}");
+        if (!CanManageSetlistSongs()) {
             return;
         }
 
-        // TODO: check that the song doesn't already exist in the setlist
+        SetlistSong? existing = _songs.FirstOrDefault(
+            s => s.SongId == song.Id && s.SetlistId == setlist.Id
+        );
+        if (existing is not null) {
+            // Song already exists in Setlist, abort
+            _logger.LogDebug($"song: {song.Id} already exists in setlist: {setlist.Id}");
+            return;
+        }
+
+        // Add song to the end of the setlist
+        int order = await _context.SetlistSongs.CountAsync();
+        SetlistSong setlistSong = new() {
+            SongId = song.Id,
+            SetlistId = setlist.Id,
+            Order = order
+        };
 
         IsBusy = true;
         ErrorMessage = null;
         try {
-            await _context.SetlistSongs.AddAsync(song);
+            await _context.SetlistSongs.AddAsync(setlistSong);
             await _context.SaveChangesAsync();
-            _songs.Add(song);
+
+            setlistSong.Song = song;
+            setlistSong.Setlist = setlist;
+            _songs.Add(setlistSong);
         } catch (Exception e) {
             ErrorMessage = e.Message;
+            _logger.LogError(e, e.Message);
         } finally {
             IsBusy = false;
         }

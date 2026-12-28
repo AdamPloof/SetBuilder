@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
@@ -21,8 +22,18 @@ public class SetBuilderDbContextFactory : IDesignTimeDbContextFactory<SetBuilder
                 "Missing ConnectionStrings:SetBuilder in appsettings.json"
             );
 
-        return new DbContextOptionsBuilder<SetBuilderDbContext>()
-            .UseNpgsql(connStr)
+        var connStrBuilder = new NpgsqlConnectionStringBuilder(connStr);
+        var optsBuilder = new DbContextOptionsBuilder<SetBuilderDbContext>();
+
+#if DEBUG
+        connStrBuilder.IncludeErrorDetail = true;
+        optsBuilder
+            .EnableDetailedErrors()
+            .EnableSensitiveDataLogging();
+#endif
+
+        return optsBuilder
+            .UseNpgsql(connStrBuilder.ConnectionString)
             .Options;
     }
 

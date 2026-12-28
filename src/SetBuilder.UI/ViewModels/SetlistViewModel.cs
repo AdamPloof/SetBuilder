@@ -32,7 +32,10 @@ public partial class SetlistViewModel : ViewModelBase {
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowError))]
     public partial string? ErrorMessage { get; private set; }
+
+    public bool ShowError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
     private readonly SetBuilderDbContext _db;
     private readonly ObservableCollection<Setlist> _setlists = new();

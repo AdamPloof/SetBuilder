@@ -13,4 +13,7 @@
         <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
+    <Style Selector="TextBlock.error-msg">
+        <Setter Property="Foreground" Value="Red" />
+    </Style>
 </Styles>

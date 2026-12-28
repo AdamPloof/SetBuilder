@@ -11,9 +11,11 @@ public class SetlistSong {
     [Required]
     public int Order { get; set; }
 
+    [Required]
     public int SetlistId { get; set; }
     public Setlist Setlist { get; set; } = null!;
 
+    [Required]
     public int SongId { get; set; }
     public Song Song { get; set; } = null!;
 

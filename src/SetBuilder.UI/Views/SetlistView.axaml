@@ -13,6 +13,13 @@
         <Border Padding="15,5" HorizontalAlignment="Stretch">
             <TextBlock Classes="h2">Setlists</TextBlock>
         </Border>
+        <TextBlock
+            Classes="error-msg"
+            Padding="10,5"
+            Text="{Binding ErrorMessage}"
+            TextWrapping="Wrap"
+            IsVisible="{Binding ShowError}"
+        />
         <Border Padding="15,5" HorizontalAlignment="Stretch">
             <Grid ColumnDefinitions="*, auto" ColumnSpacing="10">
                 <TextBox PlaceholderText="New Setlist..." Text="{Binding NewSetlistName}" />
