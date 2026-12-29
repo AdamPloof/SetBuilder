@@ -125,6 +125,30 @@ public partial class SetlistSongViewModel : ViewModelBase {
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanManageSetlistSongs))]
+    private async Task RemoveSong(int setlistSongId) {
+        SetlistSong? setlistSong = await _context.SetlistSongs.FindAsync(setlistSongId);
+        if (setlistSong is null) {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try {
+            _context.SetlistSongs.Remove(setlistSong);
+            await _context.SaveChangesAsync();
+            for (int i = 0; i < _songs.Count; i++) {
+                if (_songs[i].Id == setlistSongId) {
+                    _songs.RemoveAt(i);
+                }
+            }
+        } catch (Exception e) {
+            ErrorMessage = e.Message;
+        } finally {
+            IsBusy = false;
+        }
+    }
+
     private bool CanManageSetlistSongs() => !IsBusy;
 
     private bool CanLoadSetlistSongs() => !IsBusy & Setlist is not null;

@@ -50,6 +50,8 @@
                             </Button>
                             <Button
                                 Grid.Column="2"
+                                Command="{Binding $parent[ListBox].((vm:SetlistSongViewModel)DataContext).RemoveSongCommand}"
+                                CommandParameter="{Binding Id}"
                             >
                                 X
                             </Button>
