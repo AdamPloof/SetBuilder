@@ -11,6 +11,7 @@
 
     <Application.Resources>
         <SolidColorBrush x:Key="MainBg">#03182a</SolidColorBrush>
+        <SolidColorBrush x:Key="MutedFg">#C7C9CB</SolidColorBrush>
     </Application.Resources>
 
 </Application>

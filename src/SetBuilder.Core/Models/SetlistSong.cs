@@ -1,10 +1,11 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SetBuilder.Core.Models;
 
 [Table("SetlistSong")]
-public class SetlistSong {
+public class SetlistSong : INotifyPropertyChanged {
     [Key]
     public int Id { get; set; }
 
@@ -19,5 +20,17 @@ public class SetlistSong {
     public int SongId { get; set; }
     public Song Song { get; set; } = null!;
 
-    public string? Note { get; set; }
+    public string? Note {
+        get;
+        set {
+            if (field == value) {
+                return;
+            }
+
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Note)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

@@ -16,4 +16,8 @@
     <Style Selector="TextBlock.error-msg">
         <Setter Property="Foreground" Value="Red" />
     </Style>
+    <Style Selector="TextBlock.text-muted">
+        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=MutedFg}" />
+        <Setter Property="FontSize" Value="10" />
+    </Style>
 </Styles>

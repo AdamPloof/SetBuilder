@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 
 using SetBuilder.Core.Data;
@@ -120,6 +121,36 @@ public partial class SetlistSongViewModel : ViewModelBase {
             songs.ForEach(_songs.Add);
         } catch (Exception e) {
             ErrorMessage = $"Unable to load Setlist songs. Error: {e.Message}";
+        } finally {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanManageSetlistSongs))]
+    private async Task UpdateNote(SetlistSongUpdateRequest request) {
+        IsBusy = true;
+        ErrorMessage = null;
+        SetlistSong? song = null;
+
+        try {
+            song = await _context.SetlistSongs.FindAsync(request.SetlistSongId);
+            if (song is null) {
+                throw new ArgumentException(
+                    $"Could not find setlist song for ID {request.SetlistSongId}"
+                );
+            }
+
+            song.Note = request.Note;
+            await _context.SaveChangesAsync();
+        } catch (Exception e) {
+            if (song is not null) {
+                PropertyEntry<SetlistSong, string?> note = _context.Entry(song).Property(s => s.Note);
+                song.Note = note.OriginalValue;
+                note.IsModified = false;
+            }
+
+            ErrorMessage = e.Message;
+            _logger.LogError($"Unable to update note for setlist song {song?.Id}");
         } finally {
             IsBusy = false;
         }
